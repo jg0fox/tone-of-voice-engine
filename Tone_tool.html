@@ -363,14 +363,14 @@
             line-height: 1.5;
         }
         
-        .generate-standard-section {
+        .generate-profile-section {
             text-align: center;
             margin-top: 30px;
             padding: 20px;
             border-top: 1px solid #e0e0e0;
         }
 
-        .generate-standard-button {
+        .generate-profile-button {
             background: #2a2a2a;
             color: #f5f0e8;
             border: 2px solid #1a1a1a;
@@ -382,7 +382,7 @@
             transition: all 0.3s ease;
         }
 
-        .generate-standard-button:hover {
+        .generate-profile-button:hover {
             background: #3a3a3a;
             transform: translateY(-1px);
             box-shadow: 0 4px 10px rgba(0,0,0,0.2);
@@ -458,12 +458,6 @@
             padding: 30px;
         }
         
-        .standard-form {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 20px;
-            margin-bottom: 25px;
-        }
         
         .form-group {
             display: flex;
@@ -498,24 +492,6 @@
             display: flex;
             gap: 12px;
             margin-bottom: 20px;
-        }
-
-        .generate-final-button {
-            background: #2a2a2a;
-            color: #f5f0e8;
-            border: 2px solid #1a1a1a;
-            padding: 12px 25px;
-            border-radius: 0px;
-            font-weight: 600;
-            cursor: pointer;
-            font-size: 14px;
-            transition: all 0.3s ease;
-            flex: 0 0 auto;
-        }
-
-        .generate-final-button:hover {
-            background: #3a3a3a;
-            transform: translateY(-1px);
         }
 
         .view-schema-button {
@@ -562,12 +538,18 @@
             overflow-y: auto;
         }
         
-        .generated-standard {
+        .profile-intro {
+            font-size: 14px;
+            color: #5a5a5a;
+            margin: 0 0 16px 0;
+        }
+
+        .generated-profile {
             border-top: 1px solid #e0e0e0;
             padding-top: 20px;
         }
 
-        .standard-actions {
+        .profile-actions {
             display: flex;
             gap: 10px;
             margin-bottom: 15px;
@@ -590,7 +572,7 @@
             background: #4a4a4a;
         }
 
-        .standard-output {
+        .profile-output {
             background: #fafafa;
             border: 1px solid #d0d0d0;
             border-radius: 0px;
@@ -988,7 +970,7 @@
     <div class="main-content" id="main-content">
     <div class="header">
         <h1>Tone spectrum explorer</h1>
-        <p>Define your position on the tone spectrum, then generate a standards document.</p>
+        <p>Define your position on the tone spectrum, then generate a tone profile.</p>
     </div>
     
     <div class="spectrum-selector">
@@ -1017,47 +999,26 @@
             <!-- Sub-dimensions will be populated by JavaScript -->
         </div>
         
-        <div class="generate-standard-section">
-            <button class="generate-standard-button" id="generate-standard-btn">
-                Generate content standard
+        <div class="generate-profile-section">
+            <button class="generate-profile-button" id="generate-profile-btn">
+                Generate tone profile
             </button>
-            <p class="generate-description">Create a content standard based on current tone configuration</p>
+            <p class="generate-description">A portable block you can paste into a system prompt or content standard</p>
         </div>
     </div>
 
-    <!-- Content Standard Modal -->
-    <div class="modal-overlay" id="standard-modal" style="display: none;">
+    <!-- Tone Profile Modal -->
+    <div class="modal-overlay" id="profile-modal" style="display: none;">
         <div class="modal-content">
             <div class="modal-header">
-                <h2>Generated content standard</h2>
+                <h2>Tone profile</h2>
                 <button class="modal-close" id="modal-close">&times;</button>
             </div>
             <div class="modal-body">
-                <div class="standard-form">
-                    <div class="form-group">
-                        <label for="standard-level">Scope level:</label>
-                        <select id="standard-level">
-                            <option value="Global">Global</option>
-                            <option value="Product">Product</option>
-                            <option value="Team">Team</option>
-                            <option value="Feature">Feature</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="standard-owner">Owner team:</label>
-                        <input type="text" id="standard-owner" placeholder="e.g., UX Writing, Content Design">
-                    </div>
-                    <div class="form-group">
-                        <label for="standard-domain">Domain:</label>
-                        <input type="text" id="standard-domain" placeholder="e.g., UX content, Marketing">
-                    </div>
-                    <div class="form-group">
-                        <label for="content-types">Content types:</label>
-                        <input type="text" id="content-types" placeholder="e.g., Interface text, notifications">
-                    </div>
-                </div>
+                <p class="profile-intro">A portable description of your tone settings. Paste it into a system prompt or include it in a content standard.</p>
                 <div class="button-group">
-                    <button class="generate-final-button" id="generate-final-btn">Generate standard</button>
+                    <button class="copy-button" id="copy-profile">Copy to clipboard</button>
+                    <button class="download-button" id="download-profile">Download markdown</button>
                     <button class="view-schema-button" id="view-schema-btn">View schema</button>
                 </div>
                 <div class="schema-viewer" id="schema-viewer" style="display: none;">
@@ -1066,18 +1027,12 @@
                     </div>
                     <pre class="schema-output" id="schema-output"></pre>
                 </div>
-                <div class="generated-standard" id="generated-standard" style="display: none;">
-                    <div class="standard-actions">
-                        <button class="copy-button" id="copy-standard">Copy to clipboard</button>
-                        <button class="download-button" id="download-standard">Download markdown</button>
-                    </div>
-                    <pre class="standard-output" id="standard-output"></pre>
+                <div class="generated-profile" id="generated-profile">
+                    <pre class="profile-output" id="profile-output"></pre>
                 </div>
             </div>
         </div>
     </div>
-
-    <!-- 🍉 Free Palestine 🍉 -->
 
     <script>
         const deviceDefinitions = {
@@ -3146,23 +3101,20 @@
             });
         });
 
-        // Content standard generation functionality
-        document.getElementById('generate-standard-btn').addEventListener('click', function() {
-            document.getElementById('standard-modal').style.display = 'flex';
+        // Tone profile generation
+        document.getElementById('generate-profile-btn').addEventListener('click', function() {
+            generateToneProfile();
+            document.getElementById('profile-modal').style.display = 'flex';
         });
 
         document.getElementById('modal-close').addEventListener('click', function() {
-            document.getElementById('standard-modal').style.display = 'none';
+            document.getElementById('profile-modal').style.display = 'none';
         });
 
-        document.getElementById('standard-modal').addEventListener('click', function(e) {
+        document.getElementById('profile-modal').addEventListener('click', function(e) {
             if (e.target === this) {
                 this.style.display = 'none';
             }
-        });
-
-        document.getElementById('generate-final-btn').addEventListener('click', function() {
-            generateContentStandard();
         });
 
         document.getElementById('view-schema-btn').addEventListener('click', function() {
@@ -3188,101 +3140,70 @@
             });
         });
 
-        document.getElementById('copy-standard').addEventListener('click', function() {
-            const standardText = document.getElementById('standard-output').textContent;
-            navigator.clipboard.writeText(standardText).then(() => {
-                alert('Content standard copied to clipboard!');
+        document.getElementById('copy-profile').addEventListener('click', function() {
+            const profileText = document.getElementById('profile-output').textContent;
+            navigator.clipboard.writeText(profileText).then(() => {
+                alert('Tone profile copied to clipboard!');
             });
         });
 
-        document.getElementById('download-standard').addEventListener('click', function() {
-            const standardText = document.getElementById('standard-output').textContent;
-            const blob = new Blob([standardText], { type: 'text/markdown' });
+        document.getElementById('download-profile').addEventListener('click', function() {
+            const profileText = document.getElementById('profile-output').textContent;
+            const blob = new Blob([profileText], { type: 'text/markdown' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'tone-voice-standard.md';
+            a.download = 'tone-profile.md';
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
         });
 
-        function generateContentStandard() {
+        function generateToneProfile() {
             const data = spectrumData[currentSpectrum];
-            const level = document.getElementById('standard-level').value;
-            const owner = document.getElementById('standard-owner').value || 'Content Design Team';
-            const domain = document.getElementById('standard-domain').value || 'UX content';
-            const contentTypes = document.getElementById('content-types').value || 'Interface text, notifications';
 
             // Determine tone characteristics based on slider position
             const positioning = getPositioningDetails(sliderValue);
             const toneName = `${positioning.intensity} ${positioning.direction}`;
             const toneDescription = `${positioning.intensity.toLowerCase()} ${positioning.direction.toLowerCase()}`;
             const currentDate = new Date().toISOString().split('T')[0];
-            const standardId = `TONE-${String(Math.floor(Math.random() * 1000)).padStart(3, '0')}`;
 
             // Get sub-dimension breakdowns
             const subDimensionBreakdown = generateSubDimensionBreakdown();
             const activeDevices = getAllActiveDevicesWithCategories();
             const antiPatterns = getAntiPatterns();
 
-            const standard = `# Tone of voice standards for *Spectrum: ${data.title} | Position: ${sliderValue}/100 | Configuration: ${toneName}*
+            const profile = `# Tone profile: ${data.title}, ${toneName} (${sliderValue}/100)
 
-## 1. Metadata
-\`\`\`yaml
-id: ${standardId}
-type: tone_voice
-spectrum: ${currentSpectrum}
-position: ${sliderValue}
-level: ${level}
-owner: ${owner}
-version: 3.0
-created: ${currentDate}
-last_updated: ${currentDate}
-related_standards: []
-# 🍉 Free Palestine 🍉
-\`\`\`
+## 1. Tone Configuration
 
----
-
-## 2. Context
-- **Domain**: ${domain}
-- **Content types**: ${contentTypes}
-- **Target audience**: End users, internal teams
-- **Channel**: Web interface, mobile app
-- **Scope boundaries**: Applies to ${contentTypes.toLowerCase()} across ${domain.toLowerCase()} contexts
-
----
-
-## 3. Tone Configuration
-
-### 3.1 Primary Positioning
+### 1.1 Primary Positioning
 - **Spectrum**: ${data.title}
 - **Position**: ${sliderValue} out of 100 (${toneName})
-- **Rationale**: This positioning creates ${getToneCharacteristics()} that aligns with user needs and brand voice requirements for ${domain.toLowerCase()}.
+- **Rationale**: This positioning creates ${getToneCharacteristics()} that aligns with user needs and brand voice.
 
-### 3.2 Sub-Dimension Breakdown
+### 1.2 Sub-Dimension Breakdown
 
 ${subDimensionBreakdown}
 
 ---
 
-## 4. Linguistic Guidance
+## 2. Linguistic Guidance
 
-### 4.1 Primary Devices (DO Use)
+### 2.1 Primary Devices (DO Use)
 
 ${generatePrimaryDevicesSection(activeDevices)}
 
-### 4.2 Secondary Devices (Use Sparingly)
+### 2.2 Secondary Devices (Use Sparingly)
 
 ${generateSecondaryDevicesSection()}
 
-### 4.3 Avoid (Anti-Patterns)
+### 2.3 Avoid (Anti-Patterns)
 
 ${antiPatterns.text}
 
-### 4.4 Content Patterns
+### 2.4 Content Patterns
 
 **Sentence structure**: ${getSentenceStructureGuidance()}
 **Punctuation preferences**: ${getPunctuationGuidance()}
@@ -3291,9 +3212,9 @@ ${antiPatterns.text}
 
 ---
 
-## 5. Examples
+## 3. Examples
 
-### 5.1 Correct Usage
+### 3.1 Correct Usage
 
 #### Interface Labels
 \`\`\`
@@ -3316,13 +3237,13 @@ ${generateErrorExamples()}
 Why it works: Balances ${positioning.direction.toLowerCase()} characteristics with user needs
 \`\`\`
 
-### 5.2 Incorrect Usage with Corrections
+### 3.2 Incorrect Usage with Corrections
 
 ${generateIncorrectWithCorrections()}
 
 ---
 
-## 6. Sub-Dimension Matrix
+## 4. Sub-Dimension Matrix
 
 | Sub-Dimension | Position | Key Devices | How It Appears |
 |---------------|----------|-------------|----------------|
@@ -3330,9 +3251,9 @@ ${generateSubDimensionMatrix()}
 
 ---
 
-## 7. Implementation
+## 5. Implementation
 
-### 7.1 Validation Rules
+### 5.1 Validation Rules
 \`\`\`json
 {
   "tone_positioning": {
@@ -3347,7 +3268,7 @@ ${generateSubDimensionValidation()}
 }
 \`\`\`
 
-### 7.2 Automated Checks
+### 5.2 Automated Checks
 \`\`\`yaml
 content_rules:
   - name: overall_spectrum_position
@@ -3373,7 +3294,7 @@ content_rules:
 
 ---
 
-## 8. Testing Criteria
+## 6. Testing Criteria
 
 **Spectrum Position**
 - [ ] Overall position within acceptable range (${sliderValue} ±10 points)
@@ -3386,39 +3307,16 @@ content_rules:
 
 **Quality Checks**
 - [ ] No anti-pattern devices from opposite spectrum
-- [ ] Consistent application across all content types in scope
+- [ ] Consistent application across content types
 - [ ] Context appropriateness score above 75%
 - [ ] User comprehension validated (if applicable)
-
-**Integration**
-- [ ] Aligns with related standards
-- [ ] Works across defined channels
-- [ ] Scalable to team implementation
-
----
-
-## 9. Maintenance
-
-- **Review Cycle**: Quarterly
-- **Trigger Events**:
-  - Major product/brand changes
-  - Audience shift
-  - Tone positioning adjustment
-  - Sub-dimension rebalancing
-- **Approval Process**: ${owner}, Content standards governance committee
-- **Communication Plan**: Share updates via team channels, update documentation
 
 ---
 
 *Generated on ${currentDate} using Tone of Voice Engine*
-*Spectrum: ${data.title} | Position: ${sliderValue}/100 | Configuration: ${toneName}*
+*Spectrum: ${data.title} | Position: ${sliderValue}/100 | Configuration: ${toneName}*`;
 
----
-
-<sub>🍉 Free Palestine</sub>`;
-
-            document.getElementById('standard-output').textContent = standard;
-            document.getElementById('generated-standard').style.display = 'block';
+            document.getElementById('profile-output').textContent = profile;
         }
 
         function getCurrentActiveDevices() {
@@ -3519,7 +3417,7 @@ content_rules:
 
         function generateIncorrectExamples() {
             const data = spectrumData[currentSpectrum];
-            const opposite = sliderValue <= 50 ? data.rightLabel : data.leftLabel;
+            const opposite = sliderValue <= 49 ? data.rightLabel : data.leftLabel;
 
             if (sliderValue <= 33) {
                 return `- "Your request has been processed per standard protocol" (Too formal/serious)
@@ -3577,14 +3475,14 @@ content_rules:
 
             Object.entries(data.dimensions).forEach(([key, dimension]) => {
                 const positioning = getSubDimensionPositioning(sliderValue);
-                const direction = sliderValue <= 50 ? dimension.leftLabel : dimension.rightLabel;
-                const devices = sliderValue <= 50 ? dimension.devices.left : dimension.devices.right;
+                const direction = sliderValue <= 49 ? dimension.leftLabel : dimension.rightLabel;
+                const devices = sliderValue <= 49 ? dimension.devices.left : dimension.devices.right;
                 const activeDevices = devices.slice(0, 3);
 
                 breakdown += `#### Sub-Dimension: ${dimension.title}
 - **Spectrum**: ${dimension.leftLabel} ← → ${dimension.rightLabel}
 - **Positioning**: ${positioning} ${direction}
-- **Active Devices** (3-5 specific techniques):
+- **Active Devices** (3-5 specific devices):
 ${activeDevices.map((device, idx) => `  ${idx + 1}. **${device}**: Apply in ${dimension.title.toLowerCase()} to achieve ${direction.toLowerCase()} quality`).join('\n')}
 - **Manifestation**: Content ${dimension.title.toLowerCase()} demonstrates ${positioning.toLowerCase()} ${direction.toLowerCase()} characteristics through ${activeDevices[0].toLowerCase()}
 
@@ -3599,7 +3497,7 @@ ${activeDevices.map((device, idx) => `  ${idx + 1}. **${device}**: Apply in ${di
             const devicesByCategory = {};
 
             Object.entries(data.dimensions).forEach(([key, dimension]) => {
-                const devices = sliderValue <= 50 ? dimension.devices.left : dimension.devices.right;
+                const devices = sliderValue <= 49 ? dimension.devices.left : dimension.devices.right;
                 const activeDevices = devices.slice(0, 3);
 
                 if (!devicesByCategory[dimension.title]) {
@@ -3619,8 +3517,8 @@ ${activeDevices.map((device, idx) => `  ${idx + 1}. **${device}**: Apply in ${di
 
             // Get devices from opposite side of spectrum
             Object.entries(data.dimensions).forEach(([key, dimension]) => {
-                const oppositeDevices = sliderValue <= 50 ? dimension.devices.right : dimension.devices.left;
-                const oppositeLabel = sliderValue <= 50 ? dimension.rightLabel : dimension.leftLabel;
+                const oppositeDevices = sliderValue <= 49 ? dimension.devices.right : dimension.devices.left;
+                const oppositeLabel = sliderValue <= 49 ? dimension.rightLabel : dimension.leftLabel;
 
                 oppositeDevices.slice(0, 2).forEach(device => {
                     antiPatternsText += `- ❌ **${device}**: Conflicts with ${positioning.intensity.toLowerCase()} ${positioning.direction.toLowerCase()} positioning by introducing ${oppositeLabel.toLowerCase()} characteristics\n`;
@@ -3768,8 +3666,8 @@ How it's fixed: Applied clear, straightforward language without excessive inform
 
             Object.entries(data.dimensions).forEach(([key, dimension]) => {
                 const positioning = getSubDimensionPositioning(sliderValue);
-                const direction = sliderValue <= 50 ? dimension.leftLabel : dimension.rightLabel;
-                const devices = sliderValue <= 50 ? dimension.devices.left : dimension.devices.right;
+                const direction = sliderValue <= 49 ? dimension.leftLabel : dimension.rightLabel;
+                const devices = sliderValue <= 49 ? dimension.devices.left : dimension.devices.right;
                 const keyDevices = devices.slice(0, 3).join(', ');
                 const manifestation = `${positioning} ${direction.toLowerCase()} quality in ${dimension.title.toLowerCase()}`;
 
@@ -3785,8 +3683,8 @@ How it's fixed: Applied clear, straightforward language without excessive inform
 
             Object.entries(data.dimensions).forEach(([key, dimension], index, array) => {
                 const positioning = getSubDimensionPositioning(sliderValue);
-                const direction = sliderValue <= 50 ? dimension.leftLabel : dimension.rightLabel;
-                const devices = sliderValue <= 50 ? dimension.devices.left : dimension.devices.right;
+                const direction = sliderValue <= 49 ? dimension.leftLabel : dimension.rightLabel;
+                const devices = sliderValue <= 49 ? dimension.devices.left : dimension.devices.right;
                 const requiredDevices = devices.slice(0, 3);
 
                 validation += `      "${key}": {
@@ -3802,47 +3700,22 @@ How it's fixed: Applied clear, straightforward language without excessive inform
         }
 
         function getSchemaContent() {
-            return `# Tone of Voice Content Standard Schema v3.0
+            return `# Tone Profile Schema v3.0
 
 ## Purpose
-This schema defines the structure for tone-of-voice content standards generated by the Tone Engine tool. Version 3.0 introduces comprehensive spectrum restructuring, 160+ device library, and refined sub-dimension tracking.
+This schema defines the structure of tone profiles generated by the Tone spectrum explorer. A tone profile is a portable block that can sit in a system prompt or within a broader content standard. Version 3.0 introduces comprehensive spectrum restructuring, 160+ device library, and refined sub-dimension tracking.
 
 ---
 
-## 1. Metadata
-\`\`\`yaml
-id: [STANDARD_ID]                     # Format: TONE-XXX (e.g., TONE-347)
-type: tone_voice                      # Standard type
-spectrum: [SPECTRUM_NAME]             # e.g., playful-serious, casual-formal
-position: [0-100]                     # Numerical position on spectrum (e.g., 76)
-level: [SCOPE_LEVEL]                  # Global, Product, Team, Feature
-owner: [OWNER_TEAM]                   # Team responsible for standard
-version: 3.0                          # Schema version (always 3.0 for this format)
-created: [YYYY-MM-DD]                 # Creation date
-last_updated: [YYYY-MM-DD]            # Last modification
-related_standards: []                 # Array of related standard IDs
-\`\`\`
+## 1. Tone Configuration
 
----
-
-## 2. Context
-- **Domain**: [APPLICATION_AREA] (e.g., UX content, Marketing, Documentation)
-- **Content types**: [SPECIFIC_TYPES] (e.g., Interface text, notifications, error messages)
-- **Target audience**: [AUDIENCE] (e.g., End users, Internal teams)
-- **Channel**: [MEDIUM] (e.g., Web interface, Mobile app, Email)
-- **Scope boundaries**: [WHAT'S_INCLUDED_EXCLUDED]
-
----
-
-## 3. Tone Configuration
-
-### 3.1 Primary Positioning
+### 1.1 Primary Positioning
 - **Spectrum**: [SPECTRUM_NAME] (e.g., "Playful vs. Serious")
 - **Position**: [VALUE] out of 100 ([INTENSITY] [DIRECTION])
   - Example: "76 out of 100 (Moderately Serious)"
-- **Rationale**: [WHY_THIS_POSITION] (Business context, brand alignment, user needs)
+- **Rationale**: [WHY_THIS_POSITION] (Brand alignment, user needs)
 
-### 3.2 Sub-Dimension Breakdown
+### 1.2 Sub-Dimension Breakdown
 
 Document each of the 4 sub-dimensions with granular detail. Each spectrum has 4 unique sub-dimensions that contribute to the overall tone positioning.
 
@@ -3856,7 +3729,7 @@ Document each of the 4 sub-dimensions with granular detail. Each spectrum has 4 
 - **Spectrum**: [LEFT_LABEL] ← → [RIGHT_LABEL]
 - **Positioning**: [INTENSITY] [DIRECTION]
   - Example: "Moderately Rigid" or "Slightly Fluid"
-- **Active Devices** (3-5 specific techniques):
+- **Active Devices** (3-5 specific devices):
   1. **[Device Name]**: Apply in [dimension name] to achieve [quality] quality
   2. **[Device Name]**: Apply in [dimension name] to achieve [quality] quality
   3. **[Device Name]**: Apply in [dimension name] to achieve [quality] quality
@@ -3864,27 +3737,27 @@ Document each of the 4 sub-dimensions with granular detail. Each spectrum has 4 
 
 ---
 
-## 4. Linguistic Guidance
+## 2. Linguistic Guidance
 
-### 4.1 Primary Devices (DO Use)
+### 2.1 Primary Devices (DO Use)
 List 5-8 key devices with actionable guidance:
 
 **[Device 1 Name]**
 - **Definition**: [What it is]
-- **Application**: [How to use it in your content types]
+- **Application**: [How to use it]
 - **Example**: "[Concrete example]"
 
-### 4.2 Secondary Devices (Use Sparingly)
+### 2.2 Secondary Devices (Use Sparingly)
 Devices that may appear occasionally but aren't core to this positioning:
 - [Device name]: [When to use]
 - [Device name]: [When to use]
 
-### 4.3 Avoid (Anti-Patterns)
+### 2.3 Avoid (Anti-Patterns)
 Devices from opposite spectrum to explicitly avoid:
 - ❌ **[Device Name]**: [Why it conflicts with this positioning]
 - ❌ **[Device Name]**: [Why it conflicts with this positioning]
 
-### 4.4 Content Patterns
+### 2.4 Content Patterns
 Specific structural guidance:
 - **Sentence structure**: [Guidelines]
 - **Punctuation preferences**: [Guidelines]
@@ -3893,9 +3766,9 @@ Specific structural guidance:
 
 ---
 
-## 5. Examples
+## 3. Examples
 
-### 5.1 Correct Usage
+### 3.1 Correct Usage
 
 #### Interface Labels
 \`\`\`
@@ -3919,7 +3792,7 @@ Why it works: [Specific devices used]
 Why it works: [Overall positioning alignment]
 \`\`\`
 
-### 5.2 Incorrect Usage with Corrections
+### 3.2 Incorrect Usage with Corrections
 
 Provide 2-3 examples in this format:
 
@@ -3932,7 +3805,7 @@ How it's fixed: [What devices were applied to fix it]
 
 ---
 
-## 6. Sub-Dimension Matrix
+## 4. Sub-Dimension Matrix
 
 Quick reference showing interconnected tone dimensions:
 
@@ -3945,9 +3818,9 @@ Quick reference showing interconnected tone dimensions:
 
 ---
 
-## 7. Implementation
+## 5. Implementation
 
-### 7.1 Validation Rules
+### 5.1 Validation Rules
 \`\`\`json
 {
   "tone_positioning": {
@@ -3967,7 +3840,7 @@ Quick reference showing interconnected tone dimensions:
 }
 \`\`\`
 
-### 7.2 Automated Checks
+### 5.2 Automated Checks
 \`\`\`yaml
 content_rules:
   - name: overall_spectrum_position
@@ -3993,7 +3866,7 @@ content_rules:
 
 ---
 
-## 8. Testing Criteria
+## 6. Testing Criteria
 
 **Spectrum Position**
 - [ ] Overall position within acceptable range (target ±10 points)
@@ -4006,27 +3879,9 @@ content_rules:
 
 **Quality Checks**
 - [ ] No anti-pattern devices from opposite spectrum
-- [ ] Consistent application across all content types in scope
+- [ ] Consistent application across content types
 - [ ] Context appropriateness score above 75%
 - [ ] User comprehension validated (if applicable)
-
-**Integration**
-- [ ] Aligns with related standards
-- [ ] Works across defined channels
-- [ ] Scalable to team implementation
-
----
-
-## 9. Maintenance
-
-- **Review Cycle**: [FREQUENCY] (e.g., Quarterly)
-- **Trigger Events**:
-  - Major product/brand changes
-  - Audience shift
-  - Tone positioning adjustment
-  - Sub-dimension rebalancing
-- **Approval Process**: [OWNER], Content standards governance committee
-- **Communication Plan**: Share updates via team channels, update documentation
 
 ---
 
@@ -4036,9 +3891,6 @@ content_rules:
 
         // Initial display
         updateDisplay();
-
-        // Easter egg
-        console.log('%c🍉 Free Palestine 🍉', 'font-size: 16px; font-weight: bold; color: #00A651;');
     </script>
     </div>
 
