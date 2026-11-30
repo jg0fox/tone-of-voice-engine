@@ -199,11 +199,48 @@
             margin-bottom: 15px;
         }
 
+        /* Align card sections across a row so wrapped text never staggers the device lists.
+           Each card spans 5 shared rows: title, axis, position, device list, device count. */
+        @supports (grid-template-rows: subgrid) {
+            .sub-dimensions {
+                row-gap: 0;
+            }
+
+            .dimension-card {
+                display: grid;
+                grid-template-rows: subgrid;
+                grid-row: span 5;
+                row-gap: 0;
+                align-content: start;
+                margin-bottom: 20px;
+            }
+        }
+
+        .dimension-axis {
+            text-align: center;
+            font-size: 13px;
+            color: #5a5a5a;
+            margin-bottom: 15px;
+        }
+
+        .dimension-axis .layer-name {
+            font-weight: 600;
+        }
+
+        .device-count {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            font-size: 13px;
+            color: #5a5a5a;
+            margin-top: 4px;
+        }
+
         .current-position {
             text-align: center;
             font-size: 14px;
             font-weight: 600;
-            color: #8b4513;
+            color: #1a1a1a;
             margin-bottom: 15px;
         }
         
@@ -284,59 +321,46 @@
             border-bottom: 2px solid #8b4513;
         }
 
+        /* Expanded device: body text (sans 14px near-black) with bold section labels */
         .device-definition {
-            font-weight: 500;
+            font-size: 14px;
+            font-weight: 400;
             color: #1a1a1a;
-            margin-bottom: 12px;
-            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 14px;
         }
 
-        .device-examples {
-            margin-top: 12px;
+        .device-examples,
+        .device-impact {
+            margin-top: 14px;
         }
 
-        .device-examples h5 {
-            font-size: 11px;
-            color: #5a5a5a;
-            margin: 0 0 8px 0;
+        .device-examples h5,
+        .device-impact h5 {
+            font-size: 14px;
             font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+            color: #1a1a1a;
+            margin: 0 0 4px 0;
+        }
+
+        .example-list {
+            list-style: disc;
+            margin: 0;
+            padding-left: 18px;
         }
 
         .example-item {
-            background: #f9f9f9;
-            padding: 8px 12px;
-            margin-bottom: 6px;
-            border-radius: 0%;
-            font-size: 12px;
-            color: #2a2a2a;
-            border-left: 2px solid #999;
-            line-height: 1.4;
-        }
-
-        .device-impact {
-            margin-top: 12px;
-            padding: 12px;
-            background: #f9f9f9;
-            border-radius: 0%;
-            border-left: 3px solid #666;
-        }
-
-        .device-impact h5 {
-            font-size: 11px;
-            color: #5a4a3a;
-            margin: 0 0 6px 0;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+            font-size: 14px;
+            color: #1a1a1a;
+            line-height: 1.5;
+            margin-bottom: 2px;
         }
 
         .device-impact p {
-            font-size: 12px;
-            color: #2a2a2a;
+            font-size: 14px;
+            color: #1a1a1a;
             margin: 0;
-            line-height: 1.4;
+            line-height: 1.5;
         }
         
         .generate-standard-section {
@@ -689,21 +713,77 @@
             background: #1a1a1a;
             color: #fff;
             border: none;
-            padding: 20px 8px;
+            padding: 16px 10px 20px;
             cursor: pointer;
             z-index: 999;
             border-radius: 8px 0 0 8px;
-            font-size: 12px;
+            font-size: 13px;
             font-weight: 600;
             letter-spacing: 0.5px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            box-shadow: -2px 2px 10px rgba(0,0,0,0.18);
+            transition: all 0.3s ease;
+        }
+
+        .panel-toggle-icon {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+
+        .panel-toggle-label {
             writing-mode: vertical-rl;
             text-orientation: mixed;
-            transition: all 0.3s ease;
         }
 
         .panel-toggle:hover {
             background: #2a2a2a;
-            padding-right: 12px;
+            padding-right: 14px;
+        }
+
+        .panel-toggle:focus-visible {
+            outline: 2px solid #8b4513;
+            outline-offset: 2px;
+        }
+
+        /* "Example changed" dot: appears when the tone changes while the panel is closed */
+        .panel-toggle::after {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: -4px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #2e9e5b;
+            border: 2px solid #ffffff;
+            transform: scale(0);
+            transition: transform 0.2s ease;
+        }
+
+        .panel-toggle.has-update::after {
+            transform: scale(1);
+        }
+
+        /* One-time nudge on page load so the tab gets noticed */
+        @keyframes panelToggleNudge {
+            0%, 100% { transform: translateY(-50%) translateX(0); }
+            30% { transform: translateY(-50%) translateX(-8px); }
+            55% { transform: translateY(-50%) translateX(0); }
+            75% { transform: translateY(-50%) translateX(-4px); }
+        }
+
+        .panel-toggle.nudge {
+            animation: panelToggleNudge 0.9s ease;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .panel-toggle.nudge {
+                animation: none;
+            }
         }
 
         .panel-toggle.panel-open {
@@ -923,7 +1003,7 @@
 
     <div class="spectrum-container">
         <div class="spectrum-header">
-            <div class="spectrum-title" id="current-spectrum-title">Casual vs. Formal</div>
+            <div class="spectrum-title"><span id="current-spectrum-title">Casual vs. Formal</span> spectrum</div>
             <div class="spectrum-labels">
                 <span id="left-label">Casual</span>
                 <span id="right-label">Formal</span>
@@ -2925,12 +3005,12 @@
                     <div class="device-definition">${def.definition}</div>
 
                     <div class="device-examples">
-                        <h5>Examples:</h5>
-                        ${def.examples.map(example => `<div class="example-item">${example}</div>`).join('')}
+                        <h5>Examples</h5>
+                        <ul class="example-list">${def.examples.map(example => `<li class="example-item">${example}</li>`).join('')}</ul>
                     </div>
 
                     <div class="device-impact">
-                        <h5>UX Impact:</h5>
+                        <h5>UX impact</h5>
                         <p>${def.impact}</p>
                     </div>
                 `;
@@ -2938,18 +3018,18 @@
                 deviceDetails.innerHTML = `
                     <div class="device-definition">A ${device.toLowerCase()} technique used in tone modulation.</div>
                     <div class="device-examples">
-                        <h5>Examples:</h5>
-                        <div class="example-item">Examples would be provided for this technique.</div>
+                        <h5>Examples</h5>
+                        <ul class="example-list"><li class="example-item">Examples would be provided for this technique.</li></ul>
                     </div>
                     <div class="device-impact">
-                        <h5>UX Impact:</h5>
+                        <h5>UX impact</h5>
                         <p>This technique influences how users perceive and interact with content.</p>
                     </div>
                 `;
             }
 
             deviceElement.appendChild(deviceDetails);
-            
+
             // Add click handler for expansion
             deviceElement.addEventListener('click', function(e) {
                 e.preventDefault();
@@ -3032,17 +3112,21 @@
                     const deviceElement = createDeviceElement(device, true);
                     devicesList.appendChild(deviceElement);
                 });
-                
+
                 card.innerHTML = `
                     <div class="dimension-title">${dimension.title}</div>
-                    <div class="dimension-spectrum">
-                        <span>${dimension.leftLabel}</span>
-                        <span>${dimension.rightLabel}</span>
+                    <div class="dimension-axis">
+                        <span class="layer-name">Sub-dimension:</span> ${dimension.leftLabel} ↔ ${dimension.rightLabel}
                     </div>
                     <div class="current-position">${currentPosition}</div>
                 `;
-                
+
                 card.appendChild(devicesList);
+
+                const deviceCount = document.createElement('div');
+                deviceCount.className = 'device-count';
+                deviceCount.innerHTML = `${devices.length} active device${devices.length === 1 ? '' : 's'}`;
+                card.appendChild(deviceCount);
                 subDimensionsContainer.appendChild(card);
             });
         }
@@ -3959,7 +4043,7 @@ content_rules:
     </div>
 
     <!-- Panel Toggle Button -->
-    <button class="panel-toggle" id="panel-toggle">Tone example</button>
+    <button class="panel-toggle" id="panel-toggle" aria-controls="example-panel" aria-expanded="false"><svg class="panel-toggle-icon" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="1.5" width="8" height="13" rx="1.5"/><line x1="7" y1="12" x2="9" y2="12"/></svg><span class="panel-toggle-label" id="panel-toggle-label">Tone example</span></button>
 
     <!-- Example Panel -->
     <div class="example-panel" id="example-panel">
@@ -3980,6 +4064,20 @@ content_rules:
         const panelToggle = document.getElementById('panel-toggle');
         const examplePanel = document.getElementById('example-panel');
         const mainContent = document.getElementById('main-content');
+        const panelToggleLabel = document.getElementById('panel-toggle-label');
+
+        // Nudge the tab once shortly after load
+        setTimeout(() => panelToggle.classList.add('nudge'), 1200);
+        panelToggle.addEventListener('animationend', () => panelToggle.classList.remove('nudge'));
+
+        // Show the "example changed" dot when the tone changes while the panel is closed
+        function flagExampleUpdate() {
+            if (!examplePanel.classList.contains('open')) {
+                panelToggle.classList.add('has-update');
+            }
+        }
+        document.getElementById('main-slider').addEventListener('input', flagExampleUpdate);
+        document.querySelectorAll('.spectrum-tab').forEach(tab => tab.addEventListener('click', flagExampleUpdate));
 
         panelToggle.addEventListener('click', function() {
             const isOpen = examplePanel.classList.contains('open');
@@ -3988,12 +4086,15 @@ content_rules:
                 examplePanel.classList.remove('open');
                 panelToggle.classList.remove('panel-open');
                 mainContent.classList.remove('panel-open');
-                panelToggle.textContent = 'Tone example';
+                panelToggleLabel.textContent = 'Tone example';
+                panelToggle.setAttribute('aria-expanded', 'false');
             } else {
                 examplePanel.classList.add('open');
                 panelToggle.classList.add('panel-open');
                 mainContent.classList.add('panel-open');
-                panelToggle.textContent = 'Close';
+                panelToggleLabel.textContent = 'Close';
+                panelToggle.setAttribute('aria-expanded', 'true');
+                panelToggle.classList.remove('has-update');
                 updateExampleContent();
             }
         });
