@@ -1,5 +1,9 @@
 {
   "rewrites": [
-    { "source": "/", "destination": "/Tone_tool.html" }
-  ]
+    { "source": "/", "destination": "/Tone_tool.html" },
+    { "source": "/lab", "destination": "/lab.html" }
+  ],
+  "functions": {
+    "api/run.js": { "maxDuration": 60 }
+  }
 }

@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tone lab</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%232c3e50'/%3E%3Ctext x='50' y='70' font-family='Arial, sans-serif' font-size='60' font-weight='bold' fill='%23ecf0f1' text-anchor='middle'%3ET%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/site-nav.css">
+<style>
+  :root { --ink:#1a1a1a; --muted:#6b6b6b; --line:#e6e1da; --paper:#faf8f5; --accent:#8b7355; --soft:#efe8de; --bad:#b5532f; --good:#4f6b45; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; color:var(--ink); line-height:1.5; }
+  h1 { font-family:Georgia,serif; font-weight:400; font-size:30px; line-height:1.2; margin:0 0 8px; }
+  h2 { font-family:Georgia,serif; font-weight:400; font-size:24px; margin:0 0 6px; }
+  h2:focus { outline:none; }
+  button { font:inherit; font-size:14px; padding:8px 14px; border-radius:8px; border:1px solid var(--ink); background:#fff; color:var(--ink); cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+  button.primary { background:var(--ink); color:#fff; padding:11px 18px; font-size:15px; }
+  label { display:block; font-size:14px; font-weight:600; margin-bottom:6px; }
+  select, input[type=text], input[type=password] { font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:8px; width:100%; background:#fff; }
+  select { appearance:none; -webkit-appearance:none; padding-right:44px; cursor:pointer; background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%231a1a1a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 16px center; }
+  .hint { font-size:13px; color:var(--muted); margin-top:6px; }
+  .sub { color:var(--muted); margin:0 0 20px; }
+  details { margin-top:14px; font-size:14px; }
+  summary { cursor:pointer; color:var(--accent); font-weight:600; }
+
+  /* Two-panel layout */
+  .lab { display:grid; grid-template-columns:minmax(400px, 500px) 1fr; height:calc(100vh - var(--site-nav-h)); }
+  .left { overflow:auto; padding:28px 28px 60px; border-right:1px solid var(--line); }
+  .right { overflow:auto; padding:28px 32px 60px; background:#fcfbf9; }
+  @media (max-width:1000px) {
+    .lab { display:block; height:auto; }
+    .left, .right { overflow:visible; border-right:0; }
+    .right { border-top:1px solid var(--line); }
+  }
+  .lede { color:var(--muted); margin:0; }
+
+  /* Steps */
+  section[hidden] { display:none; }
+  section[data-step] { padding-top:24px; }
+  .stepper { list-style:none; display:flex; gap:2px; padding:0; margin:22px 0 0; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  .stepper button { border:0; border-bottom:2px solid transparent; border-radius:0; background:none; padding:10px 8px 12px; color:var(--muted); display:flex; align-items:center; gap:8px; font-size:14px; }
+  .stepper .n { width:22px; height:22px; border-radius:50%; border:1px solid currentColor; display:inline-flex; align-items:center; justify-content:center; font-size:12px; }
+  .stepper button[aria-current="step"] { color:var(--ink); border-bottom-color:var(--ink); font-weight:600; }
+  .stepper button[aria-current="step"] .n { background:var(--ink); border-color:var(--ink); color:#fff; }
+  .stepper button.done { color:var(--accent); }
+  .context { font-size:14px; color:var(--muted); margin:0 0 14px; }
+  .context b { color:var(--ink); font-weight:600; }
+  .linkbtn { border:0; background:none; padding:0; color:var(--accent); text-decoration:underline; font-size:14px; }
+  .stepnav { display:flex; justify-content:space-between; gap:12px; margin-top:28px; padding-top:18px; border-top:1px solid var(--line); }
+  .stepnav .primary { margin-left:auto; }
+  .stepnav .back { padding:11px 18px; font-size:15px; }
+  .pickers { display:grid; gap:18px; margin-top:16px; }
+
+  /* Where the tone lands */
+  .flexline { background:var(--paper); border-radius:10px; padding:12px 16px; margin-bottom:16px; font-size:15px; }
+  .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:13px; color:var(--muted); margin-bottom:6px; }
+  .legend span { display:inline-flex; align-items:center; gap:6px; }
+  .swatch { display:inline-block; width:22px; height:13px; border-radius:3px; background:repeating-linear-gradient(135deg, rgba(181,83,47,.35) 0 3px, transparent 3px 6px); }
+  .dot { width:13px; height:13px; border-radius:50%; display:inline-block; }
+  .row { display:grid; grid-template-columns:88px 1fr 88px; gap:10px; align-items:center; padding:8px 0; }
+  .row .lo { text-align:right; font-size:13px; color:var(--muted); }
+  .row .hi { font-size:13px; color:var(--muted); }
+  .track { position:relative; height:26px; }
+  .bar { position:absolute; left:0; right:0; top:11px; height:4px; background:#e9e9e9; border-radius:2px; }
+  .off { position:absolute; top:4px; height:18px; border-radius:3px; background:repeating-linear-gradient(135deg, rgba(181,83,47,.22) 0 4px, transparent 4px 8px); }
+  .mid { position:absolute; top:5px; width:1px; height:16px; background:#ccc; left:50%; }
+  .mk { position:absolute; top:5px; width:16px; height:16px; border-radius:50%; transform:translateX(-50%); transition:left .3s; }
+  .mk.brand { border:2px solid var(--accent); background:#fff; }
+  .mk.moment { background:#c4c4c4; width:11px; height:11px; top:7.5px; }
+  .mk.final { background:var(--ink); border:2px solid #fff; box-shadow:0 0 0 1px var(--ink); }
+  .result { background:var(--ink); color:#fff; border-radius:14px; padding:20px 22px; margin-top:20px; display:grid; gap:14px; }
+  .result .k { font-size:14px; color:#c9b79c; font-weight:600; margin-bottom:2px; }
+  .result .words { font-family:Georgia,serif; font-size:28px; line-height:1.2; }
+  .result .means { font-size:14px; opacity:.8; }
+  .examples { display:grid; gap:12px; margin-top:14px; }
+  .ex { border-radius:10px; padding:12px 14px; font-size:15px; }
+  .ex.good { background:#eef3ea; }
+  .ex.bad { background:#f8e9e3; }
+  .ex b { display:block; font-size:14px; font-weight:600; margin-bottom:4px; }
+  .table-wrap { overflow-x:auto; }
+  table { border-collapse:collapse; margin-top:10px; font-size:13px; width:100%; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums; }
+  th { color:var(--muted); font-weight:600; }
+
+  /* How to write it */
+  .axis { border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:12px; }
+  .axis h3 { margin:0 0 10px; font-family:Georgia,serif; font-weight:400; font-size:20px; }
+  .moves { display:grid; gap:10px; }
+  .move { background:var(--paper); border-radius:10px; padding:12px 14px; }
+  .move .from { font-size:12px; color:var(--muted); }
+  .move .d { font-weight:600; font-size:16px; margin:2px 0 6px; }
+  .move .def { margin:0 0 8px; font-size:14px; }
+  .move .egs { margin:0 0 8px; padding:0; list-style:none; display:grid; gap:4px; }
+  .move .egs li { font-size:13px; background:#fff; border-left:3px solid var(--accent); padding:4px 8px; border-radius:0 4px 4px 0; }
+  .move .impact { margin:0; font-size:13px; color:var(--muted); }
+  .move .impact b { color:var(--ink); font-weight:600; }
+  .skipped { font-size:13px; color:var(--muted); margin-top:8px; }
+  .note { font-size:13px; color:var(--muted); border-top:1px solid var(--line); padding-top:18px; margin-top:36px; }
+
+  /* Runner */
+  .target { background:var(--ink); color:#fff; border-radius:12px; padding:14px 18px; margin-bottom:20px; display:flex; flex-wrap:wrap; gap:4px 14px; align-items:baseline; }
+  .target .k { color:#c9b79c; font-size:14px; font-weight:600; }
+  .target .w { font-family:Georgia,serif; font-size:22px; }
+  .target .c { font-size:13px; opacity:.75; flex-basis:100%; }
+  .briefs { display:grid; gap:12px; margin-top:12px; }
+  .brief { border:1px solid var(--line); border-radius:10px; padding:12px 14px; background:#fff; }
+  .brief-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
+  .brief h3 { margin:0; font-size:15px; }
+  .brief p { margin:2px 0 8px; font-size:13px; color:var(--muted); }
+  .brief pre { white-space:pre-wrap; font-family:ui-monospace,Menlo,monospace; font-size:12px; background:var(--paper); border-radius:8px; padding:10px; margin:0; max-height:240px; overflow:auto; }
+  .brief button { padding:4px 10px; font-size:13px; }
+  .controls { display:grid; grid-template-columns:1fr 160px auto; gap:14px; align-items:end; margin-top:20px; }
+  @media (max-width:640px) { .controls { grid-template-columns:1fr 1fr; } .controls .go { grid-column:1 / -1; } }
+  .code-box { margin-top:14px; max-width:320px; }
+  .status { min-height:1.5em; font-size:14px; color:var(--muted); margin:14px 0 0; }
+  .status.err { color:var(--bad); }
+  .results-bar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-top:22px; padding-top:18px; border-top:1px solid var(--line); }
+  .toggle { display:inline-flex; align-items:center; gap:8px; font-weight:400; margin:0; cursor:pointer; }
+  .toggle input { width:16px; height:16px; accent-color:var(--ink); }
+  .scores { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px; }
+  @media (max-width:640px) { .scores { grid-template-columns:1fr; } }
+  .score { background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:13px; }
+  .score b { display:block; font-size:14px; margin-bottom:4px; }
+  .score .best { color:var(--good); font-weight:600; }
+  .progress { font-size:14px; color:var(--muted); margin-top:12px; }
+  .results { margin-top:14px; }
+  .results.grouped { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; }
+  .results.mixed { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px,1fr)); gap:12px; }
+  @media (max-width:760px) { .results.grouped { grid-template-columns:1fr; } }
+  .col { display:grid; gap:12px; align-content:start; }
+  .col h3 { margin:0; font-size:15px; }
+  .empty { color:var(--muted); font-size:15px; background:#fff; border:1px dashed var(--line); border-radius:12px; padding:28px; text-align:center; }
+  .reply { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 14px; display:flex; flex-direction:column; gap:10px; }
+  .reply .who { font-size:12px; color:var(--muted); font-weight:600; }
+  .reply .text { white-space:pre-wrap; font-size:15px; }
+  .reply .text.wait { color:var(--muted); font-style:italic; }
+  .reply .text.err { color:var(--bad); font-size:14px; }
+  .rate { display:flex; gap:6px; flex-wrap:wrap; }
+  .rate button { padding:5px 9px; font-size:13px; border-color:var(--line); }
+  .rate button[aria-pressed="true"] { background:var(--ink); border-color:var(--ink); color:#fff; }
+  .usage { font-size:13px; color:var(--muted); margin-top:10px; }
+</style>
+</head>
+<body class="has-site-nav">
+<nav class="site-nav" aria-label="Tone tools">
+  <span class="site-nav__mark" aria-hidden="true"></span>
+  <a href="/">Tone explorer</a>
+  <a href="/lab" aria-current="page">Tone lab</a>
+</nav>
+
+<div class="lab">
+  <!-- ================= Left: set up the tone ================= -->
+  <div class="left">
+    <h1>Where the tone lands, and how to write it</h1>
+    <p class="lede">Adedayo Agarau's tone decider works out where the tone should land for a moment. The Tone Spectrum Explorer turns that position into writing moves. Set up a moment here, then test the briefs on the right.</p>
+
+    <nav aria-label="Steps"><ol class="stepper" id="stepper">
+      <li><button data-go="1" aria-current="step"><span class="n">1</span>Pick a moment</button></li>
+      <li><button data-go="2"><span class="n">2</span>Where it lands</button></li>
+      <li><button data-go="3"><span class="n">3</span>How to write it</button></li>
+    </ol></nav>
+
+    <section data-step="1">
+      <h2 tabindex="-1">Pick a brand and a moment</h2>
+      <div class="pickers">
+        <div><label for="voice">Brand</label><select id="voice"></select><div class="hint" id="voice-hint"></div></div>
+        <div><label for="moment">Moment</label><select id="moment"></select><div class="hint" id="moment-hint"></div></div>
+      </div>
+      <div class="stepnav"><button class="primary" data-go="2">Next: see where the tone lands</button></div>
+    </section>
+
+    <section data-step="2" hidden>
+      <p class="context" data-context></p>
+      <h2 tabindex="-1">Where the tone lands</h2>
+      <p class="sub">The moment pushes the tone one way and the brand pulls it another.</p>
+      <div class="flexline" id="flexline"></div>
+      <div class="legend">
+        <span><i class="dot" style="border:2px solid var(--accent)"></i>Brand</span>
+        <span><i class="dot" style="background:#c4c4c4;width:10px;height:10px"></i>Moment alone</span>
+        <span><i class="dot" style="background:var(--ink)"></i>Final tone</span>
+        <span><i class="swatch"></i>Off limits</span>
+      </div>
+      <div id="bars"></div>
+      <div class="result">
+        <div><div class="k">Tone</div><div class="words" id="words"></div><div class="means" id="means"></div></div>
+        <div id="instr-wrap"><div class="k">Instruction</div><div id="instr"></div></div>
+        <div><div class="k">Avoid</div><div id="avoid"></div></div>
+      </div>
+      <div class="examples" id="examples"></div>
+      <details><summary>Show the math</summary><div class="table-wrap" id="math"></div></details>
+      <div class="stepnav"><button class="back" data-go="1">Back</button><button class="primary" data-go="3">Next: see how to write it</button></div>
+    </section>
+
+    <section data-step="3" hidden>
+      <p class="context" data-context></p>
+      <h2 tabindex="-1">How to write it</h2>
+      <p class="sub">The Tone Spectrum Explorer turns each setting into writing moves. You'll see only the settings this moment moved most.</p>
+      <div id="moves"></div>
+      <details><summary>Why some moves are skipped</summary>
+        <p class="sub" style="margin-top:8px">A move can match the tone and still be wrong for the moment. Celebrating doesn't belong on an error, for example. These rules are a first draft and aren't part of either tool yet.</p>
+        <div id="skiplist"></div>
+      </details>
+      <div class="stepnav"><button class="back" data-go="2">Back</button><button class="primary" id="to-runner">Next: test the briefs</button></div>
+    </section>
+
+    <p class="note">The tone decider code and data are by Adedayo Agarau (<span id="decider-version"></span>, <a href="https://agarau.dev/tone">agarau.dev/tone</a>), copied December 3, 2026. Ask him before you share this page. The writing moves come from the Tone Spectrum Explorer.</p>
+  </div>
+
+  <!-- ================= Right: run the test ================= -->
+  <main class="right" aria-labelledby="runner-h">
+    <h2 id="runner-h" tabindex="-1">Test the briefs</h2>
+    <p class="sub">Send all three briefs to a model at the same time. Then rate each reply against the target tone.</p>
+
+    <div class="target"><span class="k">Target tone</span><span class="w" id="target-words"></span><span class="c" id="target-ctx"></span></div>
+
+    <label for="task">What should the model write?</label>
+    <input type="text" id="task">
+
+    <details id="briefs-box"><summary>See the three briefs</summary>
+      <div class="briefs">
+        <div class="brief"><div class="brief-head"><h3>A · Numbers</h3><button data-copy="bA">Copy</button></div><p>The tone as scores.</p><pre id="bA"></pre></div>
+        <div class="brief"><div class="brief-head"><h3>B · Tone words</h3><button data-copy="bB">Copy</button></div><p>Two tone words and an instruction, as Adedayo's decider writes them.</p><pre id="bB"></pre></div>
+        <div class="brief"><div class="brief-head"><h3>C · Words + moves</h3><button data-copy="bC">Copy</button></div><p>Brief B plus writing moves from the explorer.</p><pre id="bC"></pre></div>
+      </div>
+    </details>
+
+    <div class="controls">
+      <div><label for="model">Model</label><select id="model"></select></div>
+      <div><label for="runs">Runs per brief</label><select id="runs"><option>1</option><option>2</option><option selected>3</option><option>5</option></select></div>
+      <div class="go"><button class="primary" id="run">Run test</button></div>
+    </div>
+    <div class="code-box" id="code-box" hidden>
+      <label for="code">Access code</label>
+      <input type="password" id="code" autocomplete="off">
+      <div class="hint">Ask the lab owner for the code. It's kept only for this browser tab.</div>
+    </div>
+    <p class="status" id="status" role="status"></p>
+
+    <div class="results-bar" id="results-bar" hidden>
+      <label class="toggle"><input type="checkbox" id="blind" checked> Blind rating: hide which brief wrote each reply</label>
+      <button id="reveal" hidden>Reveal briefs</button>
+    </div>
+    <div id="scores"></div>
+    <div class="results" id="results"><div class="empty">Replies show up here. Each brief runs as many times as you choose, all at once.</div></div>
+    <p class="usage" id="usage"></p>
+  </main>
+</div>
+
+<script src="/lab-assets/explorer-data.js"></script>
+<script src="/lab-assets/tone-decider-data.js"></script>
+<script src="/lab-assets/tone-decider.js"></script>
+<script>
+const { model, rules } = TONE;
+
+// Plain names for his 7 axes (his terms: oblique/direct, tentative/assured, playful/grave, controlling/respectful).
+const AXES = [
+  { id: 'formality',   lo: 'Casual',       hi: 'Formal' },
+  { id: 'warmth',      lo: 'Cold',         hi: 'Warm' },
+  { id: 'directness',  lo: 'Indirect',     hi: 'Direct' },
+  { id: 'confidence',  lo: 'Unsure',       hi: 'Sure' },
+  { id: 'seriousness', lo: 'Playful',      hi: 'Serious' },
+  { id: 'energy',      lo: 'Calm',         hi: 'Intense' },
+  { id: 'agency',      lo: 'Takes charge', hi: 'Gives choice' },
+];
+const NEUTRAL = rules.neutral;
+
+// Must match api/run.js. Prices are USD per million tokens, for the cost estimate only.
+const MODELS = {
+  'claude-haiku-5-5':  { label: 'Claude Haiku 5.5 (lowest cost)', input: 0.1, output: 0.5 },
+  'claude-sonnet-5-5': { label: 'Claude Sonnet 5.5', input: 2, output: 10 },
+};
+const BRIEFS = { A: 'A · Numbers', B: 'B · Tone words', C: 'C · Words + moves' };
+const RATINGS = [['little', 'Too little'], ['right', 'About right'], ['much', 'Too much']];
+
+// Which of his axes drives each explorer sub-dimension.
+// flip = true when the sub-dimension's LEFT label matches his HIGH end.
+const SUBDIM_AXIS = {
+  'casual-formal':    { vocabulary: ['formality'], structure: ['formality'], address: ['formality'], density: ['formality'] },
+  'playful-serious':  { creativity: ['seriousness'], rhythm: ['energy', true], structure: ['seriousness'], density: ['seriousness'] },
+  'direct-indirect':  { transparency: ['directness', true], density: ['directness', true], instruction: ['agency'], assumption: ['directness', true] },
+  'warm-cool':        { emotional: ['warmth', true], relational: ['warmth', true], empathy: ['warmth', true], support: ['warmth', true] },
+  'confident-humble': { certainty: ['confidence', true], authority: ['agency'], fallibility: ['confidence', true], structural: ['confidence', true] },
+};
+
+// Moves that match the tone but not the moment. Each returns a reason to skip, or a falsy value.
+const errorish = s => ['error', 'offline', 'blocked'].includes(s.screen_state);
+const notExpert = s => !['developer', 'professional'].includes(s.audience) && 'not an expert audience';
+const overpromise = s => (errorish(s) || s.cause) && 'can overpromise';
+const stakesUp = s => s.stakes !== 'low' && 'too risky when stakes are up';
+const noJokes = (s, d) => d.band.find(b => b.axis === 'seriousness').min >= 0 && 'no jokes here';
+const SKIP = {
+  'Achievement celebration': (s, d) => d.purpose !== 'celebrate' && 'only for real wins',
+  'Celebratory expressions': (s, d) => d.purpose !== 'celebrate' && 'only for real wins',
+  'Progress acknowledgment': (s, d) => !['celebrate', 'confirm'].includes(d.purpose) && 'only after progress',
+  'Future-focused optimism': s => errorish(s) && 'fix the problem first',
+  'Struggle recognition': (s, d) => d.purpose === 'celebrate' && 'not on a win',
+  'Guarantee language': overpromise, 'Seamless experience promises': overpromise, 'Problem-free positioning': overpromise,
+  'Superlative expressions': overpromise, 'Absolute statements': overpromise, 'System reliability emphasis': overpromise,
+  'Unconventional organization': stakesUp, 'Risk-taking presentation': stakesUp, 'Innovation emphasis': stakesUp,
+  'Disruptive patterns': stakesUp, 'Slang integration': stakesUp,
+  'Wordplay': noJokes, 'Contextual emoji use': noJokes,
+  'Euphemistic language': s => ((s.risk || []).length || s.reversibility === 'irreversible') && 'must be plain about risk',
+  'Domain expertise assumptions': notExpert, 'Assumption-heavy language': notExpert,
+  'Assumption-heavy shortcuts': notExpert, 'Technical shortcuts': notExpert,
+};
+
+// Short meanings for his label words, from his label groups.
+const MEANS = Object.assign({}, ...Object.values(model.label_groups));
+
+// Explorer bands, same breakpoints as Tone_tool.html.
+function band100(v) {
+  if (v <= 16) return ['Strongly', 'left'];
+  if (v <= 33) return ['Moderately', 'left'];
+  if (v <= 49) return ['Slightly', 'left'];
+  if (v <= 66) return ['Slightly', 'right'];
+  if (v <= 83) return ['Moderately', 'right'];
+  return ['Strongly', 'right'];
+}
+function axisWord(a, x) {
+  if (Math.abs(x) < 0.25) return `In the middle (${a.lo.toLowerCase()} ↔ ${a.hi.toLowerCase()})`;
+  const [lvl, side] = band100(Math.round(50 + 25 * x));
+  const pole = (side === 'left' ? a.lo : a.hi).toLowerCase();
+  return { Strongly: 'Very', Moderately: 'Fairly', Slightly: 'A bit' }[lvl] + ' ' + pole;
+}
+
+// ===== Helpers =====
+const $ = id => document.getElementById(id);
+const pct = x => ((x + 2) / 4) * 100;
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+let taskEdited = false, last = null;
+
+// ===== Left panel =====
+function init() {
+  $('voice').innerHTML = Object.entries(rules.voices).map(([k, v]) => `<option value="${k}">${esc(v.label.replace(' (default)', ''))}</option>`).join('');
+  $('voice').value = 'playful';
+  const groups = [...new Set(TONE.featured.map(f => f.group))];
+  $('moment').innerHTML = groups.map(g => `<optgroup label="${esc(g)}">` +
+    TONE.featured.filter(f => f.group === g).map(f => `<option value="${f.id}">${esc(f.name)}</option>`).join('') + '</optgroup>').join('');
+  $('model').innerHTML = Object.entries(MODELS).map(([k, m]) => `<option value="${k}">${m.label}</option>`).join('');
+  $('decider-version').textContent = TONE.version;
+
+  $('voice').onchange = $('moment').onchange = () => { taskEdited = false; update(); };
+  $('task').oninput = () => { taskEdited = true; renderBriefs(); };
+  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(+b.dataset.go)));
+  document.addEventListener('click', e => { if (e.target.matches('[data-change]')) go(1); });
+  $('to-runner').onclick = () => {
+    $('runner-h').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('runner-h').focus({ preventScroll: true });
+  };
+  document.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
+    await navigator.clipboard.writeText($(b.dataset.copy).textContent);
+    b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1200);
+  });
+  initRunner();
+  update();
+}
+
+function go(n) {
+  document.querySelectorAll('section[data-step]').forEach(s => s.hidden = +s.dataset.step !== n);
+  document.querySelectorAll('#stepper button').forEach(b => {
+    const k = +b.dataset.go;
+    if (k === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    b.classList.toggle('done', k < n);
+  });
+  const stepper = $('stepper');
+  const left = document.querySelector('.left');
+  left.scrollTo({ top: stepper.offsetTop - 16, behavior: 'smooth' });
+  if (stepper.getBoundingClientRect().top < 0) window.scrollTo({ top: stepper.getBoundingClientRect().top + window.scrollY - 70, behavior: 'smooth' });
+  document.querySelector(`section[data-step="${n}"] h2`).focus({ preventScroll: true });
+}
+
+function update() {
+  const voiceKey = $('voice').value;
+  const m = TONE.featured.find(f => f.id === $('moment').value);
+  const s = { ...m.situation, voice: voiceKey };
+  const d = decide(s, model, rules);
+  last = { s, d, m };
+  const voice = rules.voices[voiceKey];
+  const voiceName = voice.label.replace(' (default)', '');
+
+  $('voice-hint').textContent = `Sounds like ${voice.who}.`;
+  $('moment-hint').textContent = `Stakes: ${s.stakes}.`;
+  document.querySelectorAll('[data-context]').forEach(p => p.innerHTML = `<b>${esc(voiceName)}</b> · <b>${esc(m.name)}</b> · <button class="linkbtn" data-change>Change</button>`);
+  $('flexline').innerHTML = `<b>${cap(s.stakes)} stakes</b>, so <b>${Math.round(d.flex * 100)}%</b> of the brand's personality comes through.`;
+
+  $('bars').innerHTML = AXES.map((a, i) => {
+    const b = d.band[i];
+    const off = (b.min > -2 ? `<div class="off" style="left:0;width:${pct(b.min)}%" title="Off limits (${esc(b.min_by)})"></div>` : '') +
+                (b.max < 2 ? `<div class="off" style="left:${pct(b.max)}%;right:0" title="Off limits (${esc(b.max_by)})"></div>` : '');
+    return `<div class="row"><div class="lo">${a.lo}</div><div class="track"><div class="bar"></div>${off}<div class="mid"></div>
+      <div class="mk brand" style="left:${pct(voice.vector[i])}%" title="Brand"></div>
+      <div class="mk moment" style="left:${pct(d.moment_only[i])}%" title="Moment alone"></div>
+      <div class="mk final" style="left:${pct(d.target[i])}%" title="Final: ${axisWord(a, d.target[i])}"></div>
+      </div><div class="hi">${a.hi}</div></div>`;
+  }).join('');
+
+  const words = `${cap(d.tones[0])} and ${d.tones[1]}`;
+  $('words').textContent = words;
+  $('means').textContent = d.tones.map(t => `${cap(t)}: ${MEANS[t] || ''}`).join(' · ');
+  $('instr-wrap').style.display = d.instruction ? '' : 'none';
+  $('instr').textContent = d.instruction || '';
+  $('avoid').textContent = [...d.wrong.map(w => w.word), ...d.tempting.map(t => t.word)].slice(0, 5).join(', ');
+  $('examples').innerHTML = `<div class="ex good"><b>Right tone</b>${esc(m.contrast.right)}</div>
+    <div class="ex bad"><b>Wrong tone: ${esc(m.contrast.wrong_tone)}</b>${esc(m.contrast.wrong)}</div>`;
+
+  $('math').innerHTML = `<table><tr><th>Setting</th><th>Plain</th><th>Moment alone</th><th>+ brand × ${d.flex}</th><th>Allowed</th><th>Final</th></tr>` +
+    AXES.map((a, i) => { const b = d.band[i]; return `<tr><td>${a.lo} ↔ ${a.hi}</td><td>${NEUTRAL[i]}</td><td>${d.moment_only[i]}</td>
+      <td>${d.flex} × (${voice.vector[i]} − ${NEUTRAL[i]})</td><td>${b.min} to ${b.max}</td><td><b>${d.target[i]}</b></td></tr>`; }).join('') +
+    `</table><p class="hint">Scale is −2 to +2. "Plain" is Adedayo's neutral voice. "Moment alone" adds the moment's pushes (divided by √count). The brand adds its difference from plain, scaled by stakes. Then the result is kept inside the allowed range.</p>`;
+
+  $('target-words').textContent = words;
+  $('target-ctx').textContent = `${voiceName} · ${m.name}`;
+
+  renderMoves();
+  if (!taskEdited) $('task').value = `the message for this moment: ${m.name.toLowerCase()}.`;
+  renderBriefs();
+}
+
+function movesFor() {
+  const { s, d } = last;
+  const byAxis = {}, skipped = [];
+  for (const [spKey, dims] of Object.entries(SUBDIM_AXIS)) {
+    const sp = spectrumData[spKey];
+    for (const [dimKey, [axisId, flip]] of Object.entries(dims)) {
+      const dim = sp.dimensions[dimKey];
+      const x = d.target[rules.axes.indexOf(axisId)];
+      const side = band100(Math.round(50 + (flip ? -25 : 25) * x))[1];
+      let pick = null;
+      for (const dev of dim.devices[side]) {
+        const why = SKIP[dev] && SKIP[dev](s, d);
+        if (why) { skipped.push({ dev, why }); continue; }
+        pick = dev; break;
+      }
+      if (pick) (byAxis[axisId] = byAxis[axisId] || []).push({ dev: pick, dim: dim.title, pole: side === 'left' ? dim.leftLabel : dim.rightLabel });
+    }
+  }
+  // Rank axes by how far the moment moved them from plain (his weighting idea).
+  const ranked = AXES.map((a, i) => ({ a, i, move: Math.abs(d.target[i] - NEUTRAL[i]) })).sort((p, q) => q.move - p.move);
+  let shown = ranked.filter(r => r.move >= 0.5 && byAxis[r.a.id]);
+  if (!shown.length) shown = ranked.filter(r => byAxis[r.a.id]).slice(0, 2);
+  return { byAxis, shown, skipped };
+}
+
+function renderMoves() {
+  const { d } = last;
+  const { byAxis, shown, skipped } = movesFor();
+  $('moves').innerHTML = shown.map(({ a, i }) => `<div class="axis"><h3>${axisWord(a, d.target[i])}</h3><div class="moves">` +
+    byAxis[a.id].map(m => { const def = deviceDefs[m.dev] || { definition: '', examples: [], impact: '' }; return `<div class="move">
+      <div class="from">${esc(m.dim)} · ${esc(m.pole)}</div>
+      <div class="d">${esc(m.dev)}</div>
+      <p class="def">${esc(def.definition)}</p>
+      ${def.examples.length ? `<ul class="egs">${def.examples.map(e => `<li>${esc(e)}</li>`).join('')}</ul>` : ''}
+      ${def.impact ? `<p class="impact"><b>Why it helps:</b> ${esc(def.impact)}</p>` : ''}
+    </div>`; }).join('') + `</div></div>`).join('');
+  const uniq = [...new Map(skipped.map(x => [x.dev, x])).values()];
+  $('skiplist').innerHTML = uniq.length ? uniq.map(x => `<div class="skipped"><b>${esc(x.dev)}</b>: ${esc(x.why)}</div>`).join('') : '<div class="skipped">Nothing skipped for this moment.</div>';
+}
+
+function briefTexts() {
+  const { d } = last;
+  const task = $('task').value.trim();
+  const { byAxis, shown } = movesFor();
+  const moves = [...new Set(shown.flatMap(({ a }) => byAxis[a.id].map(m => m.dev)))];
+  return {
+    A: `Write ${task}\n\nTone scores, from −2 to +2:\n` + AXES.map((a, i) => `- ${a.lo} (−2) to ${a.hi} (+2): ${d.target[i]}`).join('\n'),
+    B: `Write ${task}\n\nTone: ${d.brief}`,
+    C: `Write ${task}\n\nTone: ${d.brief}\n\nWriting moves. Use these by default. Break them if the message needs it:\n` +
+       moves.map(dev => `- ${dev}: ${(deviceDefs[dev] || {}).definition || ''}`).join('\n'),
+  };
+}
+
+function renderBriefs() {
+  const t = briefTexts();
+  $('bA').textContent = t.A; $('bB').textContent = t.B; $('bC').textContent = t.C;
+}
+
+// ===== Right panel: run the test =====
+let run = null; // { model, context, words, items: [...], order: [...], revealed }
+
+function initRunner() {
+  const saved = sessionStorage.getItem('labCode');
+  if (saved) $('code').value = saved;
+  $('run').onclick = startRun;
+  $('blind').onchange = renderResults;
+  $('reveal').onclick = () => { run.revealed = true; renderResults(); };
+  $('results').addEventListener('click', e => {
+    const b = e.target.closest('[data-rate]');
+    if (!b) return;
+    const item = run.items.find(x => x.id === b.dataset.id);
+    item.rating = item.rating === b.dataset.rate ? null : b.dataset.rate;
+    renderResults();
+  });
+}
+
+function setStatus(msg, isErr = false) {
+  $('status').textContent = msg;
+  $('status').classList.toggle('err', isErr);
+}
+
+async function startRun() {
+  const n = +$('runs').value;
+  const modelId = $('model').value;
+  const texts = briefTexts();
+  const code = $('code').value.trim();
+  if (code) sessionStorage.setItem('labCode', code);
+
+  const items = [];
+  for (const key of ['A', 'B', 'C']) for (let k = 1; k <= n; k++) items.push({ id: `${key}${k}`, brief: key, n: k, status: 'wait', rating: null });
+  const order = items.map(x => x.id).sort(() => Math.random() - 0.5);
+  run = { model: modelId, words: $('target-words').textContent, context: $('target-ctx').textContent, items, order, revealed: false };
+
+  $('run').disabled = true;
+  $('run').textContent = 'Running…';
+  $('results-bar').hidden = false;
+  setStatus(`Sending ${items.length} requests to ${MODELS[modelId].label.replace(' (lowest cost)', '')}…`);
+  renderResults();
+
+  let needsCode = false;
+  await Promise.all(items.map(async item => {
+    try {
+      const r = await fetch('/api/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(code ? { 'X-Lab-Code': code } : {}) },
+        body: JSON.stringify({ brief: texts[item.brief], model: modelId }),
+      });
+      const j = await r.json().catch(() => ({ error: `The server sent an unexpected reply (${r.status}).` }));
+      if (r.status === 401 && j.needsCode) needsCode = true;
+      if (!r.ok || j.error) { item.status = 'error'; item.error = j.error || `Request failed (${r.status}).`; }
+      else { item.status = 'done'; item.text = j.text; }
+      item.usage = j.usage;
+    } catch {
+      item.status = 'error';
+      item.error = "Couldn't reach the lab server. If you opened this file directly, run npm run dev and use localhost.";
+    }
+    renderResults();
+  }));
+
+  $('run').disabled = false;
+  $('run').textContent = 'Run again';
+  if (needsCode) {
+    $('code-box').hidden = false;
+    $('code').focus();
+    setStatus(code ? "That access code didn't work. Check it and run again." : 'This lab needs an access code. Enter it, then run again.', true);
+    return;
+  }
+  const done = items.filter(x => x.status === 'done').length;
+  const failed = items.length - done;
+  setStatus(`${done} of ${items.length} replies back for ${run.context}.${failed ? ` ${failed} failed.` : ''} Rate each one against the target tone.`, failed > 0 && done === 0);
+}
+
+function renderResults() {
+  if (!run) return;
+  const blind = $('blind').checked && !run.revealed;
+  $('reveal').hidden = !$('blind').checked || run.revealed;
+  const byId = Object.fromEntries(run.items.map(x => [x.id, x]));
+
+  const card = (item, label) => {
+    const body = item.status === 'wait' ? `<div class="text wait">Writing…</div>`
+      : item.status === 'error' ? `<div class="text err">${esc(item.error)}</div>`
+      : `<div class="text">${esc(item.text)}</div>`;
+    const rate = item.status === 'done' ? `<div class="rate" role="group" aria-label="Rate ${esc(label)}">` +
+      RATINGS.map(([k, t]) => `<button data-rate="${k}" data-id="${item.id}" aria-pressed="${item.rating === k}">${t}</button>`).join('') + `</div>` : '';
+    return `<div class="reply"><div class="who">${esc(label)}</div>${body}${rate}</div>`;
+  };
+
+  if ($('blind').checked) {
+    $('results').className = 'results mixed';
+    $('results').innerHTML = run.order.map((id, i) => {
+      const item = byId[id];
+      return card(item, blind ? `Reply ${i + 1}` : `Reply ${i + 1} · Brief ${BRIEFS[item.brief]}`);
+    }).join('');
+  } else {
+    $('results').className = 'results grouped';
+    $('results').innerHTML = ['A', 'B', 'C'].map(key => `<div class="col"><h3>Brief ${BRIEFS[key]}</h3>` +
+      run.items.filter(x => x.brief === key).map(x => card(x, `Run ${x.n}`)).join('') + `</div>`).join('');
+  }
+
+  // Scores
+  const rated = run.items.filter(x => x.rating).length;
+  const doneCount = run.items.filter(x => x.status === 'done').length;
+  if (blind) {
+    $('scores').innerHTML = doneCount ? `<p class="progress">Rated ${rated} of ${doneCount}. Scores by brief appear when you reveal.</p>` : '';
+  } else if (rated) {
+    const tally = key => {
+      const its = run.items.filter(x => x.brief === key && x.status === 'done');
+      const c = k => its.filter(x => x.rating === k).length;
+      return { key, right: c('right'), much: c('much'), little: c('little'), total: its.length };
+    };
+    const t = ['A', 'B', 'C'].map(tally);
+    const best = Math.max(...t.map(x => x.right));
+    $('scores').innerHTML = `<div class="scores">` + t.map(x => `<div class="score"><b>${BRIEFS[x.key]}</b>
+      <span class="${x.right === best && best > 0 ? 'best' : ''}">About right: ${x.right} of ${x.total}</span><br>
+      Too much: ${x.much} · Too little: ${x.little}</div>`).join('') + `</div>`;
+  } else {
+    $('scores').innerHTML = '';
+  }
+
+  // Usage and cost
+  const used = run.items.filter(x => x.usage);
+  if (used.length) {
+    const inTok = used.reduce((s, x) => s + (x.usage.input || 0), 0);
+    const outTok = used.reduce((s, x) => s + (x.usage.output || 0), 0);
+    const price = MODELS[run.model];
+    const cost = (inTok * price.input + outTok * price.output) / 1e6;
+    $('usage').textContent = `Used ${inTok.toLocaleString()} input and ${outTok.toLocaleString()} output tokens, about $${cost < 0.01 ? cost.toFixed(4) : cost.toFixed(2)}.`;
+  } else {
+    $('usage').textContent = '';
+  }
+}
+
+init();
+</script>
+</body>
+</html>

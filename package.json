@@ -1,0 +1,16 @@
+{
+  "name": "tone-of-voice-engine",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env.local scripts/dev.mjs",
+    "dev:mock": "LAB_MOCK=1 node scripts/dev.mjs",
+    "build:lab-data": "node scripts/build-lab-data.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0"
+  }
+}

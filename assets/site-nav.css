@@ -1,0 +1,42 @@
+/* Global nav shared by the Tone explorer and the Tone lab. */
+:root { --site-nav-h: 52px; }
+
+.site-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--site-nav-h);
+  z-index: 990; /* below modal overlays (1000), above page content */
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 20px;
+  background: #fff;
+  border-bottom: 1px solid #e6e1da;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  box-sizing: border-box;
+}
+
+.site-nav__mark {
+  width: 16px;
+  height: 16px;
+  background: #1a1a1a;
+  margin-right: 12px;
+  flex: none;
+}
+
+.site-nav a {
+  color: #6b6b6b;
+  text-decoration: none;
+  font-size: 15px;
+  line-height: 1;
+  padding: 9px 12px;
+  border-radius: 6px;
+}
+
+.site-nav a:hover { color: #1a1a1a; background: #f4f1ec; }
+.site-nav a:focus-visible { outline: 2px solid #8b7355; outline-offset: 2px; }
+.site-nav a[aria-current="page"] { color: #1a1a1a; font-weight: 600; }
+
+body.has-site-nav { padding-top: var(--site-nav-h); box-sizing: border-box; }

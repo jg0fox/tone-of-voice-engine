@@ -24,3 +24,7 @@ Tone_standard.md
 video_script.md
 walkthrough.html
 homes-app-prototypes.html
+
+# Dependencies and local tooling
+node_modules/
+.vercel/
